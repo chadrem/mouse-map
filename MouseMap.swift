@@ -18,6 +18,13 @@ import Cocoa
 let backButton: Int64 = 3
 let forwardButton: Int64 = 4
 let spacesButton: Int64 = 5 // thumb gesture button on the MX Master 3S
+
+// Holding the spaces button and dragging sideways switches Spaces; a plain
+// click still opens Mission Control. One switch per this many points dragged.
+let dragPointsPerSpace: Double = 120
+// true: drag left = the Space on the right, like a trackpad swipe.
+// false: drag left = the Space on the left.
+let invertDragDirection = true
 // ---------------------------------------------------------------------------
 
 let logMode = CommandLine.arguments.contains("--log")
@@ -25,14 +32,35 @@ var tapPort: CFMachPort?
 
 let keyLeftBracket: CGKeyCode = 33
 let keyRightBracket: CGKeyCode = 30
+let keyLeftArrow: CGKeyCode = 123
+let keyRightArrow: CGKeyCode = 124
 
-func pressCommand(_ key: CGKeyCode) {
+// State of the current spaces-button hold.
+var spacesHeld = false
+var spacesDragX: Double = 0
+var spacesDidSwitch = false
+
+func press(_ key: CGKeyCode, flags: CGEventFlags, tap: CGEventTapLocation = .cgSessionEventTap) {
     let source = CGEventSource(stateID: .hidSystemState)
     for down in [true, false] {
         guard let event = CGEvent(keyboardEventSource: source, virtualKey: key, keyDown: down) else { continue }
-        event.flags = .maskCommand
-        event.post(tap: .cgSessionEventTap)
+        event.flags = flags
+        event.post(tap: tap)
     }
+}
+
+func pressCommand(_ key: CGKeyCode) {
+    press(key, flags: .maskCommand)
+}
+
+// Sends Ctrl+Left/Right, the system shortcut for "Move left/right a space"
+// (System Settings > Keyboard > Keyboard Shortcuts > Mission Control).
+func switchSpace(right: Bool) {
+    // Arrow keys carry the Fn and numeric-pad flags when typed for real, and
+    // the shortcut is only recognised at the HID level.
+    press(right ? keyRightArrow : keyLeftArrow,
+          flags: [.maskControl, .maskSecondaryFn, .maskNumericPad],
+          tap: .cghidEventTap)
 }
 
 func openMissionControl() {
@@ -68,11 +96,27 @@ let callback: CGEventTapCallBack = { _, type, event, _ in
         }
     }
 
-    guard type == .otherMouseDown || type == .otherMouseUp else {
+    guard type == .otherMouseDown || type == .otherMouseUp || type == .otherMouseDragged else {
         return Unmanaged.passUnretained(event)
     }
 
     let button = event.getIntegerValueField(.mouseEventButtonNumber)
+
+    if type == .otherMouseDragged {
+        // Only drags made while the spaces button is held are ours.
+        guard spacesHeld, button == spacesButton else {
+            return Unmanaged.passUnretained(event)
+        }
+        spacesDragX += event.getDoubleValueField(.mouseEventDeltaX)
+        while abs(spacesDragX) >= dragPointsPerSpace {
+            let draggedRight = spacesDragX > 0
+            switchSpace(right: draggedRight != invertDragDirection)
+            spacesDragX -= draggedRight ? dragPointsPerSpace : -dragPointsPerSpace
+            spacesDidSwitch = true
+        }
+        return nil
+    }
+
     guard button >= 0, [backButton, forwardButton, spacesButton].contains(button) else {
         return Unmanaged.passUnretained(event)
     }
@@ -80,12 +124,21 @@ let callback: CGEventTapCallBack = { _, type, event, _ in
     if type == .otherMouseDown {
         if button == backButton { pressCommand(keyLeftBracket) }
         else if button == forwardButton { pressCommand(keyRightBracket) }
-        else if button == spacesButton { openMissionControl() }
+        else if button == spacesButton {
+            spacesHeld = true
+            spacesDragX = 0
+            spacesDidSwitch = false
+        }
+    } else if button == spacesButton, spacesHeld {
+        // Released: a hold that never switched Spaces was a plain click.
+        spacesHeld = false
+        if !spacesDidSwitch { openMissionControl() }
     }
     return nil // swallow the original click, both down and up
 }
 
 var mask: CGEventMask = (1 << CGEventType.otherMouseDown.rawValue) | (1 << CGEventType.otherMouseUp.rawValue)
+    | (1 << CGEventType.otherMouseDragged.rawValue)
 if logMode {
     mask |= (1 << CGEventType.keyDown.rawValue) | (1 << 14)
 }

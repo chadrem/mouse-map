@@ -3,7 +3,7 @@
 A tiny macOS program that remaps the extra buttons on a mouse, written as a
 replacement for Logitech's Logi Options+ on an MX Master 3S.
 
-It is one Swift file of about 120 lines with no dependencies, so you can read
+It is one Swift file of about 170 lines with no dependencies, so you can read
 all of it before trusting it with your input events.
 
 ## What it does
@@ -13,6 +13,14 @@ all of it before trusting it with your input events.
 | Rear side button             | 3                   | Back (`Cmd+[`)         |
 | Front side button            | 4                   | Forward (`Cmd+]`)      |
 | Thumb gesture button         | 5                   | Mission Control/Spaces |
+| Thumb button held + drag left/right | 5            | Switch Spaces, like a trackpad swipe |
+
+Mission Control opens when you release the thumb button without dragging.
+Dragging left moves to the Space on the right and dragging right to the Space
+on the left, as a trackpad swipe does. Each 120 points of movement switches one
+Space, so a longer drag moves several. It works by sending `Ctrl+Left`/`Ctrl+Right`, so the "Move left
+a space" and "Move right a space" shortcuts must be enabled with their default
+keys in **System Settings > Keyboard > Keyboard Shortcuts > Mission Control**.
 
 Everything else on the mouse is left alone. Other mice that report extra
 buttons as standard mouse buttons should work too, possibly with different
@@ -57,9 +65,10 @@ the folder while it is installed.
 
 ## Changing the mapping
 
-Edit the three constants at the top of `MouseMap.swift`, then run
-`./install.sh` again and re-grant the permission. Set a constant to `-1` to
-leave that button alone.
+Edit the constants at the top of `MouseMap.swift`, then run
+`./install.sh` again and re-grant the permission. Set a button constant to `-1`
+to leave that button alone. `dragPointsPerSpace` sets how far you drag per
+Space, and `invertDragDirection` flips which way a drag goes.
 
 To find out what number a button sends, stop the installed copy and run log
 mode in a terminal that has Accessibility permission:
@@ -81,7 +90,8 @@ look at keyboard events at all.
   the scroll wheel.
 - Back and forward are sent as `Cmd+[` and `Cmd+]`, which most browsers and
   Finder understand, but not every app.
-- There is no per-app configuration, gesture support or scroll tuning.
+- There is no per-app configuration, scroll tuning or gestures beyond the
+  thumb-button drag.
 
 ## Troubleshooting
 
