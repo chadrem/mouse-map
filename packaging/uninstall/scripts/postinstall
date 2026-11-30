@@ -1,0 +1,21 @@
+#!/bin/sh
+# The uninstaller has no files of its own: this script, run as root, removes
+# everything the MouseMap installer put on this Mac.
+label=com.remesch.mousemap
+
+# Unload it from every logged-in account that has it running.
+for uid in $(ps -axo uid=,comm= | awk '/\/MouseMap\.app\/Contents\/MacOS\/MouseMap$/ { print $1 }' | sort -u); do
+    launchctl bootout "gui/$uid/$label" 2>/dev/null || true
+done
+pkill -x MouseMap 2>/dev/null || true
+
+# Its entry in Privacy & Security > Accessibility: before the app goes, since
+# tccutil looks the app up by its identifier.
+tccutil reset Accessibility "$label" >/dev/null 2>&1 || true
+
+rm -f "/Library/LaunchAgents/$label.plist"
+rm -rf /Applications/MouseMap.app
+
+# The installer's receipt.
+pkgutil --forget "$label.pkg" >/dev/null 2>&1 || true
+exit 0

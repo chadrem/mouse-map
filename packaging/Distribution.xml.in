@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The installer's layout; build.sh fills in the version. One hidden choice:
+     the app and its launch agent, boot volume only, macOS 13 or later. -->
+<installer-gui-script minSpecVersion="2">
+    <title>MouseMap</title>
+    <welcome file="welcome.html" mime-type="text/html"/>
+    <conclusion file="conclusion.html" mime-type="text/html"/>
+    <options customize="never" hostArchitectures="arm64,x86_64" rootVolumeOnly="true"/>
+    <domains enable_localSystem="true" enable_anywhere="false" enable_currentUserHome="false"/>
+    <volume-check>
+        <allowed-os-versions>
+            <os-version min="13.0"/>
+        </allowed-os-versions>
+    </volume-check>
+    <product id="com.remesch.mousemap" version="@VERSION@"/>
+    <choices-outline>
+        <line choice="com.remesch.mousemap.pkg"/>
+    </choices-outline>
+    <choice id="com.remesch.mousemap.pkg" visible="false" title="MouseMap">
+        <pkg-ref id="com.remesch.mousemap.pkg"/>
+    </choice>
+    <pkg-ref id="com.remesch.mousemap.pkg" version="@VERSION@" onConclusion="none">app.pkg</pkg-ref>
+</installer-gui-script>

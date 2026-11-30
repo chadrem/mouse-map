@@ -1,0 +1,44 @@
+#!/bin/sh
+# Runs as root after the files are in place: (re)starts MouseMap for the person
+# at the console. Other accounts get it at their next login, from
+# /Library/LaunchAgents.
+label=com.remesch.mousemap
+plist=/Library/LaunchAgents/$label.plist
+
+# Copies set up by the old install.sh (before 1.0), in any account: one left
+# running would act on every button a second time.
+for old in /Users/*/Library/LaunchAgents/local.mousemap.plist; do
+    [ -f "$old" ] || continue
+    owner=$(stat -f %u "$old" 2>/dev/null || true)
+    if [ -n "$owner" ]; then launchctl bootout "gui/$owner/local.mousemap" 2>/dev/null || true; fi
+    rm -f "$old"
+done
+
+user=$(stat -f %Su /dev/console 2>/dev/null || true)
+uid=$(id -u "$user" 2>/dev/null || true)
+case "$uid" in "" | 0) uid="" ;; esac
+
+if [ -n "$uid" ]; then
+    launchctl bootout "gui/$uid/local.mousemap" 2>/dev/null || true
+    launchctl bootout "gui/$uid/$label" 2>/dev/null || true
+fi
+
+# Stop any copy still running the previous version, here or in another
+# logged-in account, where launchd starts the new one in its place.
+pkill -x MouseMap 2>/dev/null || true
+
+if [ -n "$uid" ]; then
+    # launchd may still be removing the old service: bootstrap fails until it
+    # is gone, so wait for that and try a few times.
+    tries=0
+    while [ "$tries" -lt 10 ]; do
+        if ! launchctl print "gui/$uid/$label" >/dev/null 2>&1; then
+            launchctl bootstrap "gui/$uid" "$plist" 2>/dev/null && break
+        fi
+        tries=$((tries + 1))
+        sleep 1
+    done
+    # Still loaded after all that: restart it in place.
+    if [ "$tries" -ge 10 ]; then launchctl kickstart -k "gui/$uid/$label" 2>/dev/null || true; fi
+fi
+exit 0

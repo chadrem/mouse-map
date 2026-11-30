@@ -2,13 +2,16 @@
 // Copyright (C) 2026 Chad Remesch
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// Build:  swiftc -O MouseMap.swift -o MouseMap
-// Run:    ./MouseMap          (remap buttons)
-//         ./MouseMap --log    (also print every button/key event seen, to
-//                              discover what a given button sends)
+// Build:  ./build.sh           (the app and its installer, in build/)
+//         swiftc -O MouseMap.swift -o MouseMap    (only the program)
+// Run:    MouseMap             (remap buttons)
+//         MouseMap --log       (also print every button/key event seen, to
+//                               discover what a given button sends)
+//         MouseMap --version
 //
-// Requires Accessibility permission for whatever launches it
-// (System Settings > Privacy & Security > Accessibility).
+// Requires Accessibility permission (System Settings > Privacy & Security >
+// Accessibility): for MouseMap.app when installed, or for the terminal when
+// run from one.
 
 import Cocoa
 
@@ -20,12 +23,19 @@ let forwardButton: Int64 = 4
 let spacesButton: Int64 = 5 // thumb gesture button on the MX Master 3S
 
 // Holding the spaces button and dragging sideways switches Spaces; a plain
-// click still opens Mission Control. One switch per this many points dragged.
+// click still opens Mission Control. One switch per this many points dragged;
+// 0 turns drag switching off.
 let dragPointsPerSpace: Double = 120
 // true: drag left = the Space on the right, like a trackpad swipe.
 // false: drag left = the Space on the left.
 let invertDragDirection = true
 // ---------------------------------------------------------------------------
+
+let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
+if CommandLine.arguments.contains("--version") {
+    print("MouseMap \(version)")
+    exit(0)
+}
 
 let logMode = CommandLine.arguments.contains("--log")
 var tapPort: CFMachPort?
@@ -104,7 +114,7 @@ let callback: CGEventTapCallBack = { _, type, event, _ in
 
     if type == .otherMouseDragged {
         // Only drags made while the spaces button is held are ours.
-        guard spacesHeld, button == spacesButton else {
+        guard spacesHeld, button == spacesButton, dragPointsPerSpace > 0 else {
             return Unmanaged.passUnretained(event)
         }
         spacesDragX += event.getDoubleValueField(.mouseEventDeltaX)
@@ -143,26 +153,64 @@ if logMode {
     mask |= (1 << CGEventType.keyDown.rawValue) | (1 << 14)
 }
 
-guard let tap = CGEvent.tapCreate(
-    tap: .cgSessionEventTap,
-    place: .headInsertEventTap,
-    options: .defaultTap,
-    eventsOfInterest: mask,
-    callback: callback,
-    userInfo: nil
-) else {
-    FileHandle.standardError.write("""
-        Could not create the event tap. Grant Accessibility permission to the app
-        that launched this (System Settings > Privacy & Security > Accessibility),
-        then run it again.\n
-        """.data(using: .utf8)!)
+func createTap() -> CFMachPort? {
+    CGEvent.tapCreate(
+        tap: .cgSessionEventTap,
+        place: .headInsertEventTap,
+        options: .defaultTap,
+        eventsOfInterest: mask,
+        callback: callback,
+        userInfo: nil
+    )
+}
+
+// Started by launchd (which names the job in XPC_SERVICE_NAME) there is no
+// terminal: keep a log in ~/Library/Logs.
+if ProcessInfo.processInfo.environment["XPC_SERVICE_NAME"] == "com.remesch.mousemap" {
+    let logs = NSHomeDirectory() + "/Library/Logs"
+    try? FileManager.default.createDirectory(atPath: logs, withIntermediateDirectories: true)
+    if FileManager.default.isWritableFile(atPath: logs) {
+        freopen(logs + "/MouseMap.log", "a", stdout)
+        freopen(logs + "/MouseMap.log", "a", stderr)
+    }
+}
+setvbuf(stdout, nil, _IOLBF, 0)
+
+// Two copies would act on every press twice, so only one runs per login
+// session: a named port can be registered once, and is released when the
+// process ends. Exiting with an error has launchd try again shortly, in case
+// the other copy was on its way out.
+let instancePort = CFMessagePortCreateLocal(nil, "com.remesch.mousemap.instance" as CFString, nil, nil, nil)
+if instancePort == nil {
+    print("MouseMap is already running.")
     exit(1)
+}
+
+var tap = createTap()
+if tap == nil {
+    // No Accessibility permission yet. Have macOS ask for it (a dialog with a
+    // button that opens the right page of System Settings), then wait.
+    print("Waiting for Accessibility permission (System Settings > Privacy & Security > Accessibility).")
+    let prompt = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
+    _ = AXIsProcessTrustedWithOptions(prompt)
+    var failuresWhileTrusted = 0
+    while tap == nil {
+        sleep(2)
+        tap = createTap()
+        // Permitted but still refused: start afresh (launchd restarts us).
+        if tap == nil, AXIsProcessTrusted() {
+            failuresWhileTrusted += 1
+            if failuresWhileTrusted >= 3 {
+                print("Could not create the event tap although Accessibility permission is granted.")
+                exit(1)
+            }
+        }
+    }
 }
 
 tapPort = tap
 let runLoopSource = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
 CFRunLoopAddSource(CFRunLoopGetCurrent(), runLoopSource, .commonModes)
-CGEvent.tapEnable(tap: tap, enable: true)
-setvbuf(stdout, nil, _IOLBF, 0)
-print("MouseMap running\(logMode ? " (log mode)" : ""). Ctrl+C to quit.")
+CGEvent.tapEnable(tap: tap!, enable: true)
+print("MouseMap \(version) running\(logMode ? " (log mode)" : "").")
 CFRunLoopRun()
