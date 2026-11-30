@@ -3,7 +3,7 @@
 A tiny macOS program that remaps the extra buttons on a mouse, written as a
 replacement for Logitech's Logi Options+ on an MX Master 3S.
 
-It is one Swift file of about 210 lines with no dependencies, so you can read
+It is one Swift file of about 220 lines with no dependencies, so you can read
 all of it before trusting it with your input events.
 
 ## What it does
