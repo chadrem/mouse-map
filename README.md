@@ -1,4 +1,9 @@
-<h1><img src="art/icon.svg" height="64" align="middle" alt=""> MouseMap</h1>
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="art/logo-on-dark.svg">
+    <img alt="MouseMap" src="art/logo.svg" height="64">
+  </picture>
+</h1>
 
 A tiny macOS program that remaps the extra buttons on a mouse, written as a
 replacement for Logitech's Logi Options+ on an MX Master 3S.

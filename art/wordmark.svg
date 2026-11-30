@@ -1,0 +1,21 @@
+<!-- The README logo: the icon beside the name. art/render.sh turns the text into
+     outlines and writes logo.svg (for light pages) and logo-on-dark.svg. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 292 64" width="292" height="64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A4190"/><stop offset="1" stop-color="#20245A"/></linearGradient>
+  </defs>
+  <g transform="scale(.07767) translate(-100 -100)">
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+    <rect x="104" y="104" width="816" height="816" rx="181" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="8"/>
+    <g fill="none" stroke-width="100" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M276 706 V306 L512 552" stroke="#FF5C8A"/>
+      <path d="M512 552 L748 306 V706" stroke="#FFC83D"/>
+    </g>
+    <g fill="#fff" stroke="#20245A" stroke-width="22">
+      <circle cx="276" cy="706" r="62"/>
+      <circle cx="748" cy="706" r="62"/>
+      <circle cx="512" cy="552" r="70"/>
+    </g>
+  </g>
+  <text x="80" y="46.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="-.6" fill="#1F2328">MouseMap</text>
+</svg>
