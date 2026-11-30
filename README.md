@@ -1,6 +1,4 @@
-<p align="center"><img src="art/icon.svg" width="160" alt="The MouseMap icon"></p>
-
-# MouseMap
+<h1><img src="art/icon.svg" height="64" align="middle" alt=""> MouseMap</h1>
 
 A tiny macOS program that remaps the extra buttons on a mouse, written as a
 replacement for Logitech's Logi Options+ on an MX Master 3S.
@@ -32,7 +30,7 @@ button numbers.
 ## Install
 
 1. Download `MouseMap-1.0.1.pkg` from the
-   [latest release](https://github.com/chadrem/MouseMap/releases/latest) and
+   [latest release](https://github.com/chadrem/mouse-map/releases/latest) and
    open it. The installer asks for an administrator's password.
 2. macOS then says that MouseMap would like to control this computer. Click
    **Open System Settings** and turn on **MouseMap** under **Privacy &
