@@ -1,3 +1,5 @@
+<p align="center"><img src="art/icon.svg" width="160" alt="The MouseMap icon"></p>
+
 # MouseMap
 
 A tiny macOS program that remaps the extra buttons on a mouse, written as a
@@ -29,7 +31,7 @@ button numbers.
 
 ## Install
 
-1. Download `MouseMap-1.0.pkg` from the
+1. Download `MouseMap-1.0.1.pkg` from the
    [latest release](https://github.com/chadrem/MouseMap/releases/latest) and
    open it. The installer asks for an administrator's password.
 2. macOS then says that MouseMap would like to control this computer. Click
@@ -69,7 +71,7 @@ build and install your own copy:
 
 ```sh
 ./build.sh
-open build/MouseMap-1.0.pkg
+open build/MouseMap-1.0.1.pkg
 ```
 
 This needs the Xcode command line tools (`xcode-select --install`). Set a
@@ -132,8 +134,8 @@ For the maintainer. The version is `CFBundleShortVersionString` and
 
 ```sh
 NOTARY_PROFILE=<notarytool keychain profile> ./build.sh --notarize
-git tag v1.0 && git push origin v1.0
-gh release create v1.0 build/MouseMap-1.0.pkg build/Uninstall-MouseMap.pkg
+git tag v1.0.1 && git push origin v1.0.1
+gh release create v1.0.1 build/MouseMap-1.0.1.pkg build/Uninstall-MouseMap.pkg
 ```
 
 ## License

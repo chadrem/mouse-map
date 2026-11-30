@@ -3,6 +3,9 @@
      the app and its launch agent, boot volume only, macOS 13 or later. -->
 <installer-gui-script minSpecVersion="2">
     <title>MouseMap</title>
+    <!-- The icon in the bottom left corner, the same in light and dark. -->
+    <background file="background.png" mime-type="image/png" alignment="bottomleft" scaling="none"/>
+    <background-darkAqua file="background.png" mime-type="image/png" alignment="bottomleft" scaling="none"/>
     <welcome file="welcome.html" mime-type="text/html"/>
     <conclusion file="conclusion.html" mime-type="text/html"/>
     <options customize="never" hostArchitectures="arm64,x86_64" rootVolumeOnly="true"/>

@@ -8,14 +8,16 @@
     <string>MouseMap</string>
     <key>CFBundleExecutable</key>
     <string>MouseMap</string>
+    <key>CFBundleIconFile</key>
+    <string>MouseMap</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0</string>
+    <string>1.0.1</string>
     <key>CFBundleVersion</key>
-    <string>1.0</string>
+    <string>1.0.1</string>
     <key>LSMinimumSystemVersion</key>
     <string>13.0</string>
     <key>LSUIElement</key>

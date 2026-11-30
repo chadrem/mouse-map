@@ -45,7 +45,7 @@ if [ "$NOTARIZE" = 1 ]; then
 fi
 
 rm -rf "$BUILD"
-mkdir -p "$APP/Contents/MacOS" "$ROOT/Library/LaunchAgents"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$ROOT/Library/LaunchAgents"
 
 echo "== building MouseMap $VERSION (arm64 and x86_64)"
 for arch in arm64 x86_64; do
@@ -53,6 +53,8 @@ for arch in arm64 x86_64; do
 done
 lipo -create "$BUILD/MouseMap-arm64" "$BUILD/MouseMap-x86_64" -output "$APP/Contents/MacOS/MouseMap"
 cp Info.plist "$APP/Contents/Info.plist"
+# The icon and the installer background are made from art/ by art/render.sh.
+cp packaging/MouseMap.icns "$APP/Contents/Resources/"
 cp "packaging/$BUNDLE_ID.plist" "$ROOT/Library/LaunchAgents/"
 plutil -lint "$APP/Contents/Info.plist" "$ROOT/Library/LaunchAgents/$BUNDLE_ID.plist" >/dev/null
 
@@ -68,7 +70,7 @@ fi
 codesign --verify --strict "$APP"
 
 # Turns one component package ($1) into a product package ($4), the kind with
-# welcome and conclusion pages, from a distribution template ($2) and its
+# welcome and conclusion pages and the icon as its background, from a distribution template ($2) and its
 # pages ($3); signed when there is an installer certificate.
 product() {
     local component=$1 template=$2 pages=$3 out=$4 work
@@ -78,6 +80,7 @@ product() {
     for page in "$pages"/*.html; do
         sed "s/@VERSION@/$VERSION/g" "$page" > "$work/resources/$(basename "$page")"
     done
+    cp packaging/background.png "$work/resources/"
     productbuild --quiet --distribution "$work/Distribution.xml" --resources "$work/resources" \
         --package-path "$(dirname "$component")" "$work/unsigned.pkg"
     if [ -n "$INSTALLER_IDENTITY" ]; then

@@ -1,0 +1,25 @@
+<!-- The GitHub social preview (1280x640); art/render.sh turns it into a PNG. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A4190"/><stop offset="1" stop-color="#20245A"/></linearGradient>
+  </defs>
+  <rect width="1280" height="640" fill="#14163A"/>
+  <g transform="translate(96 105) scale(.42)">
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+    <rect x="104" y="104" width="816" height="816" rx="181" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="8"/>
+    <g fill="none" stroke-width="100" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M276 706 V306 L512 552" stroke="#FF5C8A"/>
+      <path d="M512 552 L748 306 V706" stroke="#FFC83D"/>
+    </g>
+    <g fill="#fff" stroke="#20245A" stroke-width="22">
+      <circle cx="276" cy="706" r="62"/>
+      <circle cx="748" cy="706" r="62"/>
+      <circle cx="512" cy="552" r="70"/>
+    </g>
+  </g>
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+    <text x="548" y="312" font-size="108" font-weight="700" fill="#fff" letter-spacing="-2">MouseMap</text>
+    <text x="552" y="378" font-size="33" fill="#B9BEEA">Remaps the extra buttons on a mouse.</text>
+    <text x="552" y="424" font-size="33" fill="#B9BEEA">One Swift file for macOS.</text>
+  </g>
+</svg>
